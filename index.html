@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2f0eb">
+  <meta name="description" content="李一诺的作品集。查看虚实内部 AI 比赛、虚实投票、拾日及其他项目。">
+  <title>李一诺 · 项目档案</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="media/contest-cover.webp" as="image">
+  <link rel="stylesheet" href="portfolio.css">
+  <script src="resume-data.js" defer></script>
+  <script src="portfolio-catalog.js" defer></script>
+  <script src="portfolio.js" defer></script>
+</head>
+<body>
+<a href="#work" class="skip">跳转到作品</a>
+<header class="top">
+  <div class="top-inner">
+    <a href="#work" class="wordmark"><span>李一诺</span> <span lang="en">LI YINUO</span></a>
+    <nav aria-label="主要导航">
+      <a href="#work" data-nav="work">作品</a>
+      <a href="#archive" data-nav="archive">全部项目</a>
+      <a href="#profile" data-nav="profile">履历</a>
+    </nav>
+  </div>
+  <div class="scroll-meter" aria-hidden="true"></div>
+</header>
+
+<main>
+  <div id="home">
+    <section class="heading frame" id="work" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">项目档案<span aria-hidden="true">.</span></h1>
+        <p class="position">李一诺 · <span id="employment-label">北京虚实传媒 CEO助理</span></p>
+      </div>
+      <a class="small-link work-jump" href="#archive">全部 9 项</a>
+    </section>
+
+    <section id="feature" class="feature frame" aria-label="精选项目">
+      <div class="feature-sticky">
+        <nav class="work-index" aria-label="精选目录">
+          <p class="overline">精选项目</p>
+          <ol id="work-index"></ol>
+        </nav>
+        <div class="showcase">
+          <div id="media-stage" class="stage">
+            <img src="media/contest-cover.webp" alt="赛事网页的黑白封面" fetchpriority="high">
+          </div>
+          <div class="stage-bottom">
+            <span id="stage-caption">赛事页实拍</span>
+            <div class="stage-controls" aria-label="切换精选项目">
+              <button class="icon-control" id="previous-project" type="button" aria-label="上一个项目"><span aria-hidden="true">←</span></button>
+              <span id="stage-count" aria-hidden="true">01 / 05</span>
+              <button class="icon-control" id="next-project" type="button" aria-label="下一个项目"><span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="project-readout" aria-live="polite" aria-atomic="true">
+          <p class="overline" id="feature-type">项目 · 赛事</p>
+          <h2 id="feature-title">虚实内部 AI 比赛</h2>
+          <p id="feature-tagline">赛事策划与现场主持</p>
+          <p id="feature-proof">14 支队伍 · 28 人参赛</p>
+          <div class="project-actions">
+            <a class="filled" id="feature-link" href="#project/contest">查看项目</a>
+            <button class="text-button" id="feature-video" type="button">播放赛事短片</button>
+          </div>
+        </div>
+      </div>
+      <div id="scroll-run" class="scroll-run" aria-hidden="true"></div>
+    </section>
+
+    <section class="catalogue frame" id="archive" aria-labelledby="archive-title">
+      <div class="section-title"><h2 id="archive-title">全部项目</h2><span>01–09</span></div>
+      <div id="archive-list"></div>
+    </section>
+    <footer class="footer frame">
+      <span>李一诺</span><a href="#work">回到作品首页</a>
+    </footer>
+  </div>
+
+  <section class="case frame" id="case-view" aria-labelledby="case-title" hidden></section>
+  <section class="profile frame" id="profile-view" aria-labelledby="profile-title" hidden></section>
+  <noscript><p class="frame">开启 JavaScript 后可浏览完整项目和履历。</p></noscript>
+</main>
+
+<dialog id="showreel" aria-labelledby="showreel-title">
+  <div class="dialog-head">
+    <h2 id="showreel-title">虚实内部 AI 比赛 · 赛事页展映</h2>
+    <form method="dialog"><button type="submit" class="dialog-close">关闭</button></form>
+  </div>
+  <video id="showreel-video" controls playsinline preload="none" poster="media/contest-cover.webp" src="media/contest-tour.mp4"></video>
+</dialog>
+</body>
+</html>
