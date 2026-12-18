@@ -15,7 +15,7 @@ function featuredMarkup(project, lead) {
     '<h3><a href="#project/' + project.id + '">' + escape(project.title) + '</a></h3>' +
     '<p>' + escape(project.tagline || project.content.split('。')[0] + '。') + '</p>' +
     '<p class="feature-proof">' + escape(project.proof) + '</p>' +
-    '<a class="feature-open" href="#project/' + project.id + '">查看项目 <span aria-hidden="true">↗</span></a></div></article>';
+    '<a class="feature-open" href="#project/' + project.id + '">查看项目 <span class="arrow-icon" aria-hidden="true"></span></a></div></article>';
 }
 
 byId('featured-list').innerHTML = selected.map((project, i) => featuredMarkup(project, i === 0)).join('');
@@ -24,7 +24,7 @@ byId('archive-list').innerHTML = projects.filter(p => !p.diagram).map(p =>
   '<span class="archive-name">' + escape(p.title) + '</span>' +
   '<span class="archive-type">' + escape(p.type) + '</span>' +
   '<span class="archive-detail">' + escape(p.proof) + '</span>' +
-  '<span class="archive-arrow" aria-hidden="true">↗</span></a>'
+  '<span class="archive-arrow arrow-icon" aria-hidden="true"></span></a>'
 ).join('') + '<section class="archive-process" aria-labelledby="process-title">' +
   '<div class="process-heading"><h3 id="process-title">业务流程与协作案例</h3><p>通过工作内容示意、职责与交付记录了解项目。</p></div>' +
   '<div class="process-grid">' +
@@ -35,7 +35,7 @@ byId('archive-list').innerHTML = projects.filter(p => !p.diagram).map(p =>
     '<p class="process-summary">' + escape(p.diagram.context) + '</p>' +
     diagramMarkup(p, true) +
     '<p class="process-proof">' + escape(p.proof) + '</p>' +
-    '<span class="process-link">查看职责与交付 <span aria-hidden="true">↗</span></span>' +
+    '<span class="process-link">查看职责与交付 <span class="arrow-icon" aria-hidden="true"></span></span>' +
     '</a>'
   ).join('') + '</div></section>';
 

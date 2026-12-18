@@ -167,12 +167,12 @@ function caseMarkup(project, interactive = true) {
   const brand = project.id === 'aihot' ? brandVisuals : '';
   const visual = (project.media || []).map(item => imageMarkup(item)).join('');
   const overviewNote = project.id === 'creator' ? '<p class="capture-note">以下为应用实拍，账号和个别记录已隐去。</p>' : '';
-  return '<a href="#archive" class="back-link">返回全部项目</a>' +
+  return '<a href="#archive" class="back-link"><span class="arrow-icon arrow-left" aria-hidden="true"></span> 返回全部项目</a>' +
     '<div class="case-lead"><div><p class="overline">项目 ' + number(position + 1) + '</p><h1 id="case-title" tabindex="-1">' + escape(project.title) + '</h1></div><p class="sub">' + escape(project.tagline || project.type) + '</p></div>' +
     '<div class="case-meta"><span>' + escape(resume.profile.employment[0]) + '</span><span>' + escape(project.type) + '</span></div>' +
     '<div class="case-body"><div class="case-copy"><p class="proof">' + escape(project.proof) + '</p><p>' + escape(project.content) + '</p>' + tests + overviewNote +
     '</div>' + (footage || visual ? '<div class="case-media">' + footage + brand + visual + fullOverview + '</div>' : project.diagram ? diagramMarkup(project) : '') + '</div>' +
-    '<nav class="case-next" aria-label="项目导航"><a href="#archive">全部项目</a>' + (following ? '<a href="#project/' + following.id + '">' + escape(following.title) + '</a>' : '') + '</nav>';
+    '<nav class="case-next" aria-label="项目导航"><a href="#archive">全部项目</a>' + (following ? '<a href="#project/' + following.id + '">' + escape(following.title) + ' <span class="arrow-icon" aria-hidden="true"></span></a>' : '') + '</nav>';
 }
 
 function paragraphs(items) {
@@ -192,7 +192,7 @@ function experienceMarkup(details) {
 function profileMarkup() {
   const data = resume.profile;
   return `
-    <a href="#work" class="back-link">返回作品</a>
+    <a href="#work" class="back-link"><span class="arrow-icon arrow-left" aria-hidden="true"></span> 返回作品</a>
     <div class="profile-head">
       <span class="profile-photo"><img src="${asset('media/portrait.png')}" alt="李一诺白底证件照" width="277" height="364"></span>
       <div><h1 id="profile-title" tabindex="-1">${escape(data.name)}</h1><p>${escape(data.employment.join(' · '))}</p>
@@ -212,7 +212,7 @@ function profileMarkup() {
         <section><h2>工作经历</h2>
           <details open><summary>${escape(data.employment.join(' · '))}</summary><div class="note-copy">
             ${experienceMarkup(data.employmentDetail)}
-            <p><a href="#archive">查看对应项目及实际成果 ↗</a></p></div></details>
+            <p><a href="#archive">查看对应项目及实际成果 <span class="arrow-icon" aria-hidden="true"></span></a></p></div></details>
           <details><summary>${escape(data.previous.join(' · '))}</summary><div class="note-copy">${experienceMarkup(data.previousDetail)}</div></details>
         </section>
         <section><h2>校园经历</h2>${paragraphs(data.campus)}</section>
