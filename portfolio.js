@@ -1,135 +1,62 @@
 'use strict';
 
 const byId = id => document.getElementById(id);
-const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-const scrollGallery = matchMedia('(min-width: 621px)');
-const feature = byId('feature');
-const sticky = feature.querySelector('.feature-sticky');
-const stage = byId('media-stage');
-const indexList = byId('work-index');
-const next = byId('next-project');
-const previous = byId('previous-project');
 const home = byId('home');
 const profileView = byId('profile-view');
 const caseView = byId('case-view');
-let active = -1;
-let holdUntil = 0;
-let scrollRequested = false;
-let homeScroll = 0;
-let route = 'home';
+let currentRoute = 'home';
 
-byId('employment-label').textContent = resume.profile.employment.slice(0, 2).join(' ');
-indexList.innerHTML = featured.map((p, i) =>
-  '<li><a class="index-link" href="#project/' + p.id + '" data-slide="' + i + '"><span class="count">' + number(i + 1) + '</span><span>' + escape(p.title) + '</span></a></li>'
-).join('');
-byId('archive-list').innerHTML = projects.map((p, i) =>
-  '<a class="archive-row" href="#project/' + p.id + '"><span class="archive-index">' + number(i + 1) + '</span><strong>' + escape(p.title) + '</strong><span class="archive-detail">' + escape(p.proof) + '</span><span>' + escape(p.type) + '</span></a>'
-).join('');
+const selected = ['contest', 'vote', 'shiri', 'creator', 'aihot'].map(id => projects.find(p => p.id === id));
 
-function show(index, animate = true) {
-  if (index === active) return;
-  const item = featured[index];
-  const direction = index < active;
-  const photo = document.createElement('img');
-  photo.alt = item.thumbLabel;
-  photo.src = path(item.thumb);
-  photo.dataset.color = item.color || '';
-  photo.decoding = 'async';
-  const layer = document.createElement('div');
-  layer.className = animate && !reduce.matches ? 'stage-layer' + (direction ? ' is-reverse' : '') : 'stage-layer no-motion';
-  if (!animate) layer.style.animation = 'none';
-  layer.append(photo);
-  stage.append(layer);
-  while (stage.children.length > 2) stage.firstElementChild.remove();
-  const trim = () => {
-    if (stage.lastElementChild === layer) while (stage.children.length > 1) stage.firstElementChild.remove();
+function featuredMarkup(project, lead) {
+  return '<article class="feature-card' + (lead ? ' feature-lead' : '') + '">' +
+    '<a class="feature-image" href="#project/' + project.id + '" aria-label="查看' + escape(project.title) + '"><img src="' + path(project.thumb) + '" alt="' + escape(project.thumbLabel) + '" loading="lazy" decoding="async"></a>' +
+    '<div class="feature-copy"><div class="feature-type">' + escape(project.type) + (project.video ? ' · 含视频' : '') + '</div>' +
+    '<h3><a href="#project/' + project.id + '">' + escape(project.title) + '</a></h3>' +
+    '<p>' + escape(project.tagline || project.content.split('。')[0] + '。') + '</p>' +
+    '<p class="feature-proof">' + escape(project.proof) + '</p>' +
+    '<a class="feature-open" href="#project/' + project.id + '">查看项目 <span aria-hidden="true">↗</span></a></div></article>';
+}
+
+byId('featured-list').innerHTML = selected.map((project, i) => featuredMarkup(project, i === 0)).join('');
+byId('archive-list').innerHTML = projects.filter(p => !p.diagram).map(p =>
+  '<a class="archive-row" href="#project/' + p.id + '">' +
+  '<span class="archive-name">' + escape(p.title) + '</span>' +
+  '<span class="archive-type">' + escape(p.type) + '</span>' +
+  '<span class="archive-detail">' + escape(p.proof) + '</span>' +
+  '<span class="archive-arrow" aria-hidden="true">↗</span></a>'
+).join('') + '<section class="archive-process" aria-labelledby="process-title">' +
+  '<div class="process-heading"><h3 id="process-title">业务流程与协作案例</h3><p>通过工作内容示意、职责与交付记录了解项目。</p></div>' +
+  '<div class="process-grid">' +
+  projects.filter(p => p.diagram).map(p =>
+    '<a class="archive-case" href="#project/' + p.id + '">' +
+    '<span class="process-type">' + escape(p.type) + '</span>' +
+    '<h4>' + escape(p.title) + '</h4>' +
+    '<p class="process-summary">' + escape(p.diagram.context) + '</p>' +
+    diagramMarkup(p, true) +
+    '<p class="process-proof">' + escape(p.proof) + '</p>' +
+    '<span class="process-link">查看职责与交付 <span aria-hidden="true">↗</span></span>' +
+    '</a>'
+  ).join('') + '</div></section>';
+
+for (const preview of document.querySelectorAll('.preview-video')) {
+  const card = preview.closest('.showcase-project');
+  const stopPreview = () => {
+    preview.pause();
+    card.classList.remove('is-playing');
   };
-  if (!animate || reduce.matches) trim();
-  else setTimeout(trim, 650);
-  active = index;
-  for (const a of indexList.querySelectorAll('[data-slide]')) a.setAttribute('aria-current', String(Number(a.dataset.slide) === index));
-  byId('feature-type').textContent = item.type;
-  byId('feature-title').textContent = item.title;
-  byId('feature-tagline').textContent = item.tagline || '';
-  byId('feature-tagline').hidden = !item.tagline;
-  byId('feature-proof').textContent = item.proof;
-  byId('stage-caption').textContent = item.thumbLabel;
-  byId('stage-count').textContent = number(index + 1) + ' / ' + number(featured.length);
-  byId('feature-link').href = '#project/' + item.id;
-  byId('feature-video').hidden = item.id !== 'contest';
-  previous.disabled = index === 0;
-  next.disabled = index === featured.length - 1;
+  card.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    preview.play().catch(() => {});
+  });
+  preview.addEventListener('playing', () => {
+    if (card.matches(':hover') && !home.hidden) card.classList.add('is-playing');
+    else stopPreview();
+  });
+  card.addEventListener('pointerleave', stopPreview);
+  card.addEventListener('click', stopPreview);
+  window.addEventListener('hashchange', stopPreview);
 }
-
-function galleryGeometry() {
-  const top = parseFloat(getComputedStyle(sticky).top);
-  return { from: scrollY + feature.getBoundingClientRect().top - top, span: Math.max(1, feature.offsetHeight - sticky.offsetHeight) };
-}
-
-function updateScroll() {
-  scrollRequested = false;
-  const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-  document.querySelector('.scroll-meter').style.transform = 'scaleX(' + Math.min(1, Math.max(0, scrollY / max)) + ')';
-  if (!scrollGallery.matches || home.hidden || performance.now() < holdUntil) return;
-  const { from, span } = galleryGeometry();
-  const progress = Math.max(0, Math.min(1, (scrollY - from) / span));
-  show(Math.round(progress * (featured.length - 1)));
-}
-
-function queueScroll() {
-  if (scrollRequested) return;
-  scrollRequested = true;
-  requestAnimationFrame(updateScroll);
-}
-
-function setSlide(index) {
-  if (index < 0 || index >= featured.length) return;
-  show(index);
-  if (!scrollGallery.matches) return;
-  holdUntil = performance.now() + (reduce.matches ? 0 : 760);
-  const { from, span } = galleryGeometry();
-  window.scrollTo({ top: from + span * index / (featured.length - 1), behavior: reduce.matches ? 'instant' : 'smooth' });
-  setTimeout(queueScroll, 770);
-}
-
-indexList.addEventListener('click', event => {
-  const target = event.target.closest('[data-slide]');
-  if (!target || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  setSlide(Number(target.dataset.slide));
-});
-previous.addEventListener('click', () => setSlide(active - 1));
-next.addEventListener('click', () => setSlide(active + 1));
-
-let swipeStart = null;
-stage.addEventListener('pointerdown', event => {
-  if (event.pointerType === 'touch') swipeStart = [event.clientX, event.clientY];
-});
-stage.addEventListener('pointercancel', () => { swipeStart = null; });
-stage.addEventListener('pointerup', event => {
-  if (!swipeStart) return;
-  const dx = event.clientX - swipeStart[0];
-  const dy = event.clientY - swipeStart[1];
-  swipeStart = null;
-  if (!scrollGallery.matches && Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-    setSlide(active + (dx < 0 ? 1 : -1));
-  }
-});
-addEventListener('scroll', queueScroll, { passive: true });
-addEventListener('resize', queueScroll);
-
-const showreel = byId('showreel');
-const clip = byId('showreel-video');
-byId('feature-video').addEventListener('click', () => {
-  if (!showreel.showModal) {
-    location.hash = '#project/contest';
-    return;
-  }
-  showreel.showModal();
-  clip.currentTime = 0;
-  clip.play().catch(() => {});
-});
-showreel.addEventListener('close', () => clip.pause());
 
 function wireVote() {
   const form = byId('trial-ballot');
@@ -187,42 +114,42 @@ function renderCase(project) {
   if (project.id === 'shiri') wireCalendar();
 }
 
+
+
 profileView.innerHTML = profileMarkup();
 
 function renderRoute() {
-  const hash = location.hash || '#work';
-  const match = hash.startsWith('#project/') && projects.find(p => p.id === hash.slice(9));
-  const destination = match ? 'case' : (hash === '#profile' ? 'profile' : 'home');
-  const currentRoute = route;
-  if (currentRoute === 'home' && destination !== 'home') homeScroll = scrollY;
+  const hash = location.hash || '#home';
+  const match = hash.startsWith('#project/') && projects.find(project => project.id === hash.slice(9));
+  const destination = match ? 'case' : hash === '#profile' ? 'profile' : 'home';
 
-  const focus = destination === 'case' ? 'case-title' : destination === 'profile' ? 'profile-title' : '';
   home.hidden = destination !== 'home';
   caseView.hidden = destination !== 'case';
   profileView.hidden = destination !== 'profile';
-  route = destination;
   if (match) renderCase(match);
-  for (const a of document.querySelectorAll('[data-nav]')) {
-    if (hash === '#' + a.dataset.nav) a.setAttribute('aria-current', 'page');
-    else a.removeAttribute('aria-current');
+  if (!match && caseView.innerHTML) caseView.innerHTML = '';
+
+  for (const link of document.querySelectorAll('[data-nav]')) {
+    if ((hash === '#' + link.dataset.nav) || (link.dataset.nav === 'work' && (hash === '#archive' || match))) {
+      link.setAttribute('aria-current', 'page');
+    } else {
+      link.removeAttribute('aria-current');
+    }
   }
-  if (destination === 'home') document.title = '李一诺 · 项目档案';
-  if (match) document.title = match.title + ' · 李一诺';
-  if (hash === '#profile') document.title = '履历 · 李一诺';
+  document.title = match ? match.title + ' | 李一诺' : (destination === 'profile' ? '个人简历 | 李一诺' : '李一诺 | 个人简历与作品集');
 
   requestAnimationFrame(() => {
-    if (destination !== 'home') {
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      byId(focus)?.focus({ preventScroll: true });
-    } else if (hash === '#archive') {
-      byId('archive').scrollIntoView({ behavior: 'instant' });
-    } else if (currentRoute !== 'home') {
-      window.scrollTo({ top: hash === '#work' ? 0 : homeScroll, behavior: 'instant' });
+    if (destination === 'case' || destination === 'profile') {
+      window.scrollTo(0, 0);
+      byId(destination + '-title')?.focus({ preventScroll: true });
+    } else if (['#work', '#archive', '#experience'].includes(hash)) {
+      byId(hash.slice(1)).scrollIntoView({ behavior: 'instant' });
+    } else if (hash === '#home' || currentRoute !== 'home') {
+      window.scrollTo(0, 0);
     }
-    queueScroll();
+    currentRoute = destination;
   });
 }
 
 addEventListener('hashchange', renderRoute);
-show(0, false);
 renderRoute();

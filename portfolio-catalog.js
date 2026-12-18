@@ -16,14 +16,42 @@ const meta = [
     image('creator-rules-real', '权重配置 · 基础分和维度'),
     image('creator-rules-bottom', '权重配置 · 硬条件与附加分'),
   ] },
-  { id: 'hub', type: '协作开发', proof: '排行与汇总 · 首页组件 · 意见反馈' },
+  { id: 'hub', type: '协作开发', proof: '需求框架 · 跨部门反馈 · 持续迭代', diagram: {
+    title: '从需求构想到持续迭代',
+    context: '参与基础框架梳理，持续处理不同业务部门的功能反馈与使用问题。',
+    steps: [
+      { label: '前期调研与框架梳理', detail: '了解中台概念及应用场景，梳理基本框架；负责人使用 Codex 搭建初版。' },
+      { label: '跨部门反馈收集', detail: '跟进不同部门的使用界面与流程，接收应用问题及优化反馈。' },
+      { label: 'Codex 辅助维护优化', detail: '参与排行汇总、首页交互、多图反馈及持续回复等功能的优化处理。' },
+    ],
+    result: '完成代码提交及线上预览验证。',
+  } },
   { id: 'aifut', type: '视觉物料', proof: '三版邀请函 · 20 页 WPS 兼容版', thumb: 'aifut-screen', thumbLabel: '视觉成品 · 主屏分层文件预览', color: 'blue', media: [image('aifut-screen', '主屏分层文件预览'), image('aifut-invitation', '嘉宾邀请函成品', true), image('aifut-slides', '大会演示模板底图设计')] },
   { id: 'aihot', type: '品牌与工具', proof: '横版字标 · App Icon · 12 页 VI', thumb: 'aihot-vi-hero', thumbLabel: 'AI HOT VI · 品牌标准组合', color: 'paper', media: [image('aihot-feed', '应用实拍 · AI HOT 精选资讯')] },
-  { id: 'review', type: '项目评审', proof: '50 件入围作品的评审批次' },
-  { id: 'printing', type: '流程自动化', proof: '固定时间集中打印 · 飞书完成提醒' },
+  { id: 'review', type: '项目评审', proof: '50 件入围作品 · 评分及汇总', diagram: {
+    title: '作品评审流程',
+    context: '受负责人委托，承担入围作品审阅、材料核验、评分及汇总等评审执行工作。',
+    steps: [
+      { label: '实机与材料', detail: '查看作品实机、演示、报告与提交材料。' },
+      { label: '作品核查与评分', detail: '对照作品标题、实际演示和源码等材料，完成评分并记录材料对应不一致的问题。' },
+      { label: '结果整理与汇总', detail: '整理评分和核查记录，完成评审结果汇总。' },
+    ],
+    result: '参与一批 50 件入围作品的评审，交付评分与核查汇总。',
+  } },
+  { id: 'printing', type: '流程自动化', proof: '17:30 前集中打印 · 队列核验', diagram: {
+    title: '合同打印自动化流程',
+    context: '针对法务与行政协作中合同可能重复打印的问题，搭建定时集中打印脚本。',
+    steps: [
+      { label: '法务审核与合同汇总', detail: '法务审核后，通过飞书合同助手汇总合同 PDF。' },
+      { label: '17:30 前集中打印', detail: '通过脚本接入财务打印机，核对打印队列，集中打印并发送飞书完成提醒。' },
+      { label: '统一盖章与发出', detail: '打印完成后由相关同事统一盖章、发出合同。' },
+    ],
+    result: '实现定时汇总打印、队列核验与飞书完成提醒，完成流程交接。',
+  } },
 ];
-const projects = resume.projects.map((p, i) => ({ ...p, ...meta[i] }));
-const featured = ['contest', 'vote', 'shiri', 'aifut', 'aihot'].map(id => projects.find(p => p.id === id));
+const projectOrder = ['contest', 'vote', 'shiri', 'creator', 'aihot', 'aifut', 'hub', 'review', 'printing'];
+const projects = resume.projects.map((p, i) => ({ ...p, ...meta[i] }))
+  .sort((a, b) => projectOrder.indexOf(a.id) - projectOrder.indexOf(b.id));
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const number = value => String(value).padStart(2, '0');
 const asset = name => window.portfolioAsset ? window.portfolioAsset(name) : name;
@@ -80,6 +108,19 @@ function imageMarkup(item, cssClass = '') {
   return `<figure${cssClass ? ' class="' + cssClass + '"' : ''}><img src="${path(item.name)}" alt="${escape(item.caption)}" loading="lazy"${item.editorial ? ' class="editorial-img"' : ''}><figcaption>${escape(item.caption)}</figcaption></figure>`;
 }
 
+function diagramMarkup(project, compact = false) {
+  const diagram = project.diagram;
+  if (!diagram) return '';
+  const steps = diagram.steps.map(step =>
+    `<li><span class="diagram-node" aria-hidden="true"></span><span class="diagram-step"><strong>${escape(step.label)}</strong>${compact ? '' : '<span>' + escape(step.detail) + '</span>'}</span></li>`
+  ).join('');
+  return `<div class="project-diagram diagram-flow${compact ? ' diagram-compact' : ''}">
+    ${compact ? '' : '<div class="diagram-heading"><h2>' + escape(diagram.title) + '</h2><span>工作内容示意图</span></div>'}
+    <ol class="diagram-steps">${steps}</ol>
+    ${compact ? '' : '<p class="diagram-result"><strong>交付与成果</strong><span>' + escape(diagram.result) + '</span></p>'}
+  </div>`;
+}
+
 const brandPages = [
   '品牌标准组合',
   '标准制图',
@@ -130,7 +171,7 @@ function caseMarkup(project, interactive = true) {
     '<div class="case-lead"><div><p class="overline">项目 ' + number(position + 1) + '</p><h1 id="case-title" tabindex="-1">' + escape(project.title) + '</h1></div><p class="sub">' + escape(project.tagline || project.type) + '</p></div>' +
     '<div class="case-meta"><span>' + escape(resume.profile.employment[0]) + '</span><span>' + escape(project.type) + '</span></div>' +
     '<div class="case-body"><div class="case-copy"><p class="proof">' + escape(project.proof) + '</p><p>' + escape(project.content) + '</p>' + tests + overviewNote +
-    '</div>' + (footage || visual ? '<div class="case-media">' + footage + brand + visual + fullOverview + '</div>' : '') + '</div>' +
+    '</div>' + (footage || visual ? '<div class="case-media">' + footage + brand + visual + fullOverview + '</div>' : project.diagram ? diagramMarkup(project) : '') + '</div>' +
     '<nav class="case-next" aria-label="项目导航"><a href="#archive">全部项目</a>' + (following ? '<a href="#project/' + following.id + '">' + escape(following.title) + '</a>' : '') + '</nav>';
 }
 
@@ -138,26 +179,41 @@ function paragraphs(items) {
   return items.map(item => '<p>' + escape(item) + '</p>').join('');
 }
 
+function experienceMarkup(details) {
+  return details.map(detail => {
+    if (detail.items) {
+      return '<section class="resume-work-group"><h3>' + escape(detail.title) + '</h3>' +
+        detail.items.map(item => '<p><strong>' + escape(item.title) + '：</strong>' + escape(item.content) + '</p>').join('') + '</section>';
+    }
+    return '<p><strong>' + escape(detail.title) + '：</strong>' + escape(detail.content) + '</p>';
+  }).join('');
+}
+
 function profileMarkup() {
   const data = resume.profile;
   return `
     <a href="#work" class="back-link">返回作品</a>
     <div class="profile-head">
-      <img src="${asset('media/portrait.png')}" alt="李一诺" width="277" height="364">
+      <span class="profile-photo"><img src="${asset('media/portrait.png')}" alt="李一诺白底证件照" width="277" height="364"></span>
       <div><h1 id="profile-title" tabindex="-1">${escape(data.name)}</h1><p>${escape(data.employment.join(' · '))}</p>
-        <p><a href="mailto:${escape(data.email)}">${escape(data.email)}</a> · <a href="tel:${escape(data.phone)}">${escape(data.phone)}</a></p></div>
+        <p><a href="mailto:${escape(data.email)}">${escape(data.email)}</a> · <a href="tel:${escape(data.phone)}">${escape(data.phone)}</a></p>
+        <p class="profile-basic">出生年月：${escape(data.birth)} · 学历：${escape(data.degree)} · 毕业院校：${escape(data.university)}${escape(data.ranking)}</p><p>技能特长：${escape(data.strengths)}</p></div>
     </div>
     <div class="profile-columns">
       <div>
         <section><h2>教育背景</h2>${paragraphs(data.education)}</section>
-        <section><h2>技能</h2>${paragraphs(data.skills)}</section>
+        <section class="profile-skills"><h2>技能</h2>
+          ${data.skills.map(group => '<h3>' + escape(group.title) + '</h3>' + paragraphs(group.items)).join('')}
+        </section>
         <section><h2>荣誉与证书</h2>${paragraphs(data.awards)}</section>
       </div>
       <div>
         <section><h2>核心优势</h2>${paragraphs(data.summary)}</section>
         <section><h2>工作经历</h2>
-          <details open><summary>${escape(data.employment.join(' · '))}</summary><div class="note-copy"><p><a href="#archive">查看对应项目</a></p></div></details>
-          <details><summary>${escape(data.previous.join(' · '))}</summary><div class="note-copy">${paragraphs(data.previousDetail)}</div></details>
+          <details open><summary>${escape(data.employment.join(' · '))}</summary><div class="note-copy">
+            ${experienceMarkup(data.employmentDetail)}
+            <p><a href="#archive">查看对应项目及实际成果 ↗</a></p></div></details>
+          <details><summary>${escape(data.previous.join(' · '))}</summary><div class="note-copy">${experienceMarkup(data.previousDetail)}</div></details>
         </section>
         <section><h2>校园经历</h2>${paragraphs(data.campus)}</section>
       </div>
